@@ -22,6 +22,7 @@ provisioner:
   inventory:
     group_vars:
       all:
+        ansible_user: root   # Rocky image: docker exec defaults to a non-root user
         backup_restic_password: "molecule-only-not-a-secret-0123456789"
         backup_paths: ["/etc", "/root"]
 verifier:

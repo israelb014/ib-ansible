@@ -17,7 +17,7 @@ def test_timer_schedule(host):
     timer = host.service("restic-backup.timer")
     assert timer.is_enabled
     assert timer.is_running
-    assert host.file("/etc/systemd/system/restic-backup.timer").contains("OnCalendar=*-*-* 02:30:00")
+    assert "OnCalendar=*-*-* 02:30:00" in host.file("/etc/systemd/system/restic-backup.timer").content_string
 
 
 def test_retention_policy(host):

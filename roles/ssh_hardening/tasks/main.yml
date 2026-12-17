@@ -37,6 +37,16 @@
     group: root
     mode: "0644"
 
+# Debian/Ubuntu create it at service start; `sshd -t` (validate) needs it earlier.
+- name: Privilege separation directory
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: ansible_facts['os_family'] == 'Debian'
+
 # 00- sorts before distro files (50-redhat.conf, 50-cloud-init.conf); for sshd the
 # first value seen wins, so these settings take precedence.
 - name: Hardened sshd settings

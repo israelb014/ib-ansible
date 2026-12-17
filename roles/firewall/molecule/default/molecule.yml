@@ -22,6 +22,7 @@ provisioner:
   inventory:
     group_vars:
       all:
+        ansible_user: root   # Rocky image: docker exec defaults to a non-root user
         firewall_allowed_tcp_ports: [443]
         firewall_allowed_udp_ports: [51820]
         firewall_allowed_from: [{"port": 9100, "proto": "tcp", "source": "10.0.0.5/32"}]

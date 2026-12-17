@@ -23,6 +23,7 @@ provisioner:
   inventory:
     group_vars:
       all:
+        ansible_user: root   # Rocky image: docker exec defaults to a non-root user
         docker_users: ["deploy"]
 verifier:
   name: testinfra

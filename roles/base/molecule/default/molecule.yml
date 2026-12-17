@@ -22,6 +22,7 @@ provisioner:
   inventory:
     group_vars:
       all:
+        ansible_user: root   # Rocky image: docker exec defaults to a non-root user
         base_chrony_control_clock: false
         base_packages_extra: ["jq"]
 verifier:
