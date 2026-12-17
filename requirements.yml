@@ -4,3 +4,6 @@ collections:
     version: ">=1.6.0"
   - name: community.general
     version: ">=9.0.0"
+  # test-only: the Molecule Docker driver's create/destroy playbooks
+  - name: community.docker
+    version: ">=4.0.0"
