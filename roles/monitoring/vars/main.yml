@@ -1,0 +1,8 @@
+---
+monitoring_node_exporter_arch: "{{ monitoring_node_exporter_arch_map[ansible_facts['architecture']] }}"
+monitoring_node_exporter_name: "node_exporter-{{ monitoring_node_exporter_version }}.linux-{{ monitoring_node_exporter_arch }}"
+monitoring_node_exporter_url: >-
+  https://github.com/prometheus/node_exporter/releases/download/v{{ monitoring_node_exporter_version }}/{{ monitoring_node_exporter_name }}.tar.gz
+monitoring_node_exporter_checksums: >-
+  https://github.com/prometheus/node_exporter/releases/download/v{{ monitoring_node_exporter_version }}/sha256sums.txt
+monitoring_node_exporter_dir: "/opt/node_exporter/{{ monitoring_node_exporter_version }}"

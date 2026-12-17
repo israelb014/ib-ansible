@@ -1,0 +1,12 @@
+---
+base_os_packages:
+  - chrony
+  - gnupg
+  - locales
+  - tzdata
+base_chrony_config: /etc/chrony/chrony.conf
+base_chrony_driftfile: /var/lib/chrony/chrony.drift
+base_chrony_service: chrony
+base_chrony_options_file: /etc/default/chrony
+base_chrony_options_var: DAEMON_OPTS
+base_chrony_default_options: "-F 1"

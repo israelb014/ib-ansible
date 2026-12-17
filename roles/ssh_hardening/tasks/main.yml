@@ -1,0 +1,65 @@
+---
+- name: Load OS family variables
+  ansible.builtin.include_vars: "{{ ansible_facts['os_family'] }}.yml"
+
+- name: Install OpenSSH server
+  ansible.builtin.package:
+    name: openssh-server
+    state: present
+
+- name: Generate missing host keys
+  ansible.builtin.command: ssh-keygen -A
+  args:
+    creates: /etc/ssh/ssh_host_ed25519_key
+
+- name: Make sure sshd_config includes the drop-in directory
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    line: Include /etc/ssh/sshd_config.d/*.conf
+    insertbefore: BOF
+    state: present
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart sshd
+
+- name: Create drop-in directory
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Login banner
+  ansible.builtin.copy:
+    content: "{{ ssh_hardening_banner_text }}"
+    dest: /etc/issue.net
+    owner: root
+    group: root
+    mode: "0644"
+
+# 00- sorts before distro files (50-redhat.conf, 50-cloud-init.conf); for sshd the
+# first value seen wins, so these settings take precedence.
+- name: Hardened sshd settings
+  ansible.builtin.template:
+    src: 00-ib-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-ib-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart sshd
+
+# Ubuntu 24.04 starts sshd through ssh.socket by default; a plain service keeps
+# port changes and restarts predictable across all three distributions.
+- name: Disable socket activation (Ubuntu)
+  ansible.builtin.systemd_service:
+    name: ssh.socket
+    enabled: false
+    state: stopped
+  when: ansible_facts['distribution'] == 'Ubuntu'
+
+- name: Enable and start sshd
+  ansible.builtin.service:
+    name: "{{ ssh_hardening_service }}"
+    enabled: true
+    state: started

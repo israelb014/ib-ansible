@@ -1,0 +1,57 @@
+---
+- name: Install sudo
+  ansible.builtin.package:
+    name: sudo
+    state: present
+
+- name: Create admin group
+  ansible.builtin.group:
+    name: "{{ users_admin_group }}"
+    state: present
+
+- name: Create admin users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    comment: "{{ item.comment | default(omit) }}"
+    shell: "{{ item.shell | default(users_shell) }}"
+    groups: "{{ [users_admin_group] + (item.groups | default([])) }}"
+    append: true
+    create_home: true
+    password_lock: true
+    state: present
+  loop: "{{ users_admins }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install authorized SSH keys (exclusive)
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_keys | join('\n') }}"
+    exclusive: true
+    state: present
+  loop: "{{ users_admins }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.ssh_keys | default([]) | length > 0
+
+- name: Sudo drop-in for the admin group
+  ansible.builtin.template:
+    src: sudoers-admins.j2
+    dest: /etc/sudoers.d/90-ib-admins
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+
+- name: Lock root password
+  ansible.builtin.user:
+    name: root
+    password_lock: true
+  when: users_lock_root_password
+
+- name: Remove revoked users
+  ansible.builtin.user:
+    name: "{{ item }}"
+    state: absent
+    remove: true
+  loop: "{{ users_removed }}"

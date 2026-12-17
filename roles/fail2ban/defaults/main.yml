@@ -1,0 +1,9 @@
+---
+fail2ban_ssh_port: "{{ ssh_hardening_port | default(22) }}"
+fail2ban_bantime: 1h
+fail2ban_findtime: 10m
+fail2ban_maxretry: 5
+# Never ban these (space separated CIDRs), e.g. your office or VPN range.
+fail2ban_ignoreip: []
+# How bans are enforced; matches the firewall role per OS family.
+fail2ban_banaction: "{{ 'ufw' if ansible_facts['os_family'] == 'Debian' else 'firewallcmd-rich-rules' }}"

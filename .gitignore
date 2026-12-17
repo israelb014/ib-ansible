@@ -1,0 +1,10 @@
+.vault-pass
+collections/
+molecule/site/group_vars/all/vault.yml
+*.tar.gz
+__pycache__/
+.pytest_cache/
+.cache/
+.venv/
+*.retry
+.ansible/

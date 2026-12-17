@@ -1,0 +1,3 @@
+---
+- name: Run the full baseline
+  ansible.builtin.import_playbook: israelb014.baseline.site

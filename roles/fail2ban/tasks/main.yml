@@ -1,0 +1,27 @@
+---
+- name: Enable EPEL (Rocky/RHEL)
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Install fail2ban
+  ansible.builtin.package:
+    name: "{{ ['fail2ban', 'python3-systemd'] if ansible_facts['os_family'] == 'Debian' else ['fail2ban-server', 'python3-systemd'] }}"
+    state: present
+
+# sshd logs to the journal on all supported distributions (no /var/log/auth.log).
+- name: Configure the sshd jail
+  ansible.builtin.template:
+    src: ib-sshd.local.j2
+    dest: /etc/fail2ban/jail.d/ib-sshd.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart fail2ban
+
+- name: Enable and start fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    enabled: true
+    state: started

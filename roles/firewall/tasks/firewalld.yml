@@ -1,0 +1,69 @@
+---
+- name: Install firewalld
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Start firewalld
+  ansible.builtin.service:
+    name: firewalld
+    enabled: "{{ firewall_enabled }}"
+    state: "{{ 'started' if firewall_enabled else 'stopped' }}"
+
+# The public zone rejects everything that is not explicitly allowed (default deny).
+- name: Set the default zone to public
+  ansible.builtin.command: firewall-cmd --set-default-zone=public
+  register: firewall_default_zone
+  changed_when: "'ZONE_ALREADY_SET' not in firewall_default_zone.stderr"
+  when: firewall_enabled
+
+- name: Allow SSH port
+  ansible.posix.firewalld:
+    zone: public
+    port: "{{ firewall_ssh_port }}/tcp"
+    permanent: true
+    immediate: true
+    state: enabled
+  when: firewall_enabled
+
+- name: Remove services opened by default
+  ansible.posix.firewalld:
+    zone: public
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: disabled
+  loop: [cockpit, dhcpv6-client, ssh]
+  when: firewall_enabled
+
+- name: Allow TCP ports
+  ansible.posix.firewalld:
+    zone: public
+    port: "{{ item }}/tcp"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ firewall_allowed_tcp_ports }}"
+  when: firewall_enabled
+
+- name: Allow UDP ports
+  ansible.posix.firewalld:
+    zone: public
+    port: "{{ item }}/udp"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ firewall_allowed_udp_ports }}"
+  when: firewall_enabled
+
+- name: Allow ports from specific sources
+  ansible.posix.firewalld:
+    zone: public
+    rich_rule: >-
+      rule family="ipv4" source address="{{ item.source }}"
+      port port="{{ item.port }}" protocol="{{ item.proto | default('tcp') }}" accept
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ firewall_allowed_from }}"
+  when: firewall_enabled

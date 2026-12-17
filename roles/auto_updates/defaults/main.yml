@@ -1,0 +1,8 @@
+---
+# Security updates only.
+auto_updates_security_only: true
+# Reboot automatically when an update requires it (Debian/Ubuntu only).
+auto_updates_reboot: false
+auto_updates_reboot_time: "04:00"
+# Packages that must never be upgraded automatically.
+auto_updates_blacklist: []

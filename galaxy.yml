@@ -1,0 +1,31 @@
+---
+namespace: israelb014
+name: baseline
+version: 1.0.0
+readme: README.md
+authors:
+  - israelb014
+description: >-
+  Takes a fresh Ubuntu 24.04, Debian 12 or Rocky Linux 9 server to a hardened,
+  monitored, backed-up baseline (SSH hardening, firewall, fail2ban, auto updates,
+  node_exporter, Docker, restic backups).
+license:
+  - MIT
+tags: [linux, security, hardening, baseline, monitoring, backup, docker]
+dependencies:
+  ansible.posix: ">=1.6.0"
+  community.general: ">=9.0.0"
+repository: https://github.com/israelb014/ib-ansible
+documentation: https://github.com/israelb014/ib-ansible#readme
+homepage: https://github.com/israelb014/ib-ansible
+issues: https://github.com/israelb014/ib-ansible/issues
+build_ignore:
+  - .github
+  - .git
+  - "*.tar.gz"
+  - .vault-pass
+  - collections
+  - molecule/site/group_vars
+  - "**/__pycache__"
+  - .pytest_cache
+  - .cache

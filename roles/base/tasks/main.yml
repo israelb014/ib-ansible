@@ -1,0 +1,76 @@
+---
+- name: Load OS family variables
+  ansible.builtin.include_vars: "{{ ansible_facts['os_family'] }}.yml"
+
+- name: Refresh apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install base packages
+  ansible.builtin.package:
+    name: "{{ base_packages + base_os_packages + base_packages_extra }}"
+    state: present
+
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ base_hostname }}"
+  when: base_hostname | length > 0
+
+- name: Set timezone (/etc/localtime)
+  ansible.builtin.file:
+    src: "/usr/share/zoneinfo/{{ base_timezone }}"
+    dest: /etc/localtime
+    state: link
+    force: true
+
+- name: Set timezone (/etc/timezone, Debian family)
+  ansible.builtin.copy:
+    content: "{{ base_timezone }}\n"
+    dest: /etc/timezone
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Generate locale (Debian family)
+  community.general.locale_gen:
+    name: "{{ base_locale }}"
+    state: present
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Set system locale
+  ansible.builtin.copy:
+    content: "LANG={{ base_locale }}\n"
+    dest: "{{ '/etc/default/locale' if ansible_facts['os_family'] == 'Debian' else '/etc/locale.conf' }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configure chrony
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: "{{ base_chrony_config }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chrony
+
+- name: Set chronyd options
+  ansible.builtin.lineinfile:
+    path: "{{ base_chrony_options_file }}"
+    regexp: "^{{ base_chrony_options_var }}="
+    line: >-
+      {{ base_chrony_options_var }}="{{ base_chrony_default_options }}{{ '' if base_chrony_control_clock else ' -x' }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chrony
+
+- name: Enable and start chrony
+  ansible.builtin.service:
+    name: "{{ base_chrony_service }}"
+    enabled: true
+    state: started

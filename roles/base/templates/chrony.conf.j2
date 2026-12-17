@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+{% for pool in base_chrony_pools %}
+pool {{ pool }} iburst maxsources 4
+{% endfor %}
+driftfile {{ base_chrony_driftfile }}
+makestep 1.0 3
+rtcsync
+logdir /var/log/chrony

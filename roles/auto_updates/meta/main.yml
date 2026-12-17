@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: auto_updates
+  namespace: israelb014
+  author: israelb014
+  description: Security-only automatic updates (unattended-upgrades / dnf-automatic)
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions: [noble]
+    - name: Debian
+      versions: [bookworm]
+    - name: EL
+      versions: ["9"]
+  galaxy_tags: [baseline, security, linux]
+dependencies: []

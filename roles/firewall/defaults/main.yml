@@ -1,0 +1,10 @@
+---
+firewall_enabled: true
+# Port SSH listens on (kept open so you never lock yourself out).
+firewall_ssh_port: "{{ ssh_hardening_port | default(22) }}"
+# Extra ports to open to everyone, e.g. [80, 443].
+firewall_allowed_tcp_ports: []
+firewall_allowed_udp_ports: []
+# Ports open only to a source network, e.g. node_exporter to the Prometheus host:
+#   - { port: 9100, proto: tcp, source: 10.0.0.5/32 }
+firewall_allowed_from: []

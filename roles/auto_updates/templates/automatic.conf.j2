@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+[commands]
+upgrade_type = {{ 'security' if auto_updates_security_only else 'default' }}
+random_sleep = 360
+network_online_timeout = 60
+download_updates = yes
+apply_updates = yes
+reboot = never
+
+[emitters]
+emit_via = stdio
+
+[base]
+debuglevel = 1
+{% if auto_updates_blacklist %}
+exclude = {{ auto_updates_blacklist | join(' ') }}
+{% endif %}

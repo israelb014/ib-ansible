@@ -1,0 +1,8 @@
+---
+- name: Configure UFW (Debian/Ubuntu)
+  ansible.builtin.include_tasks: ufw.yml
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Configure firewalld (Rocky/RHEL)
+  ansible.builtin.include_tasks: firewalld.yml
+  when: ansible_facts['os_family'] == 'RedHat'

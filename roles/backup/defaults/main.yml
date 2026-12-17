@@ -1,0 +1,16 @@
+---
+# Local restic repository (point at an NFS mount, S3, B2 or sftp in real life).
+backup_restic_repository: /var/backups/restic
+# Required. Keep it in Ansible Vault (see inventories/*/group_vars/all/vault.yml).
+backup_restic_password: ""
+backup_paths:
+  - /etc
+  - /home
+  - /root
+backup_exclude:
+  - "*.tmp"
+  - /home/*/.cache
+backup_on_calendar: "*-*-* 02:30:00"
+backup_keep_daily: 7
+backup_keep_weekly: 4
+backup_keep_monthly: 6

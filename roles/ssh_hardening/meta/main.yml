@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: ssh_hardening
+  namespace: israelb014
+  author: israelb014
+  description: Key-only SSH, no root login, AllowGroups, modern ciphers/KEX/MACs, banner
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions: [noble]
+    - name: Debian
+      versions: [bookworm]
+    - name: EL
+      versions: ["9"]
+  galaxy_tags: [baseline, security, linux]
+dependencies: []

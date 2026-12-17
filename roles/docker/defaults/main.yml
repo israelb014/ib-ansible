@@ -1,0 +1,15 @@
+---
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+# Users added to the docker group. Defaults to every admin from the users role.
+docker_users: "{{ users_admins | default([]) | map(attribute='name') | list }}"
+docker_log_max_size: 10m
+docker_log_max_file: 3
+docker_daemon_extra: {}
+docker_arch_map:
+  x86_64: amd64
+  aarch64: arm64

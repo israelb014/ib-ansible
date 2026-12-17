@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# Back up, then apply the retention policy (7 daily / 4 weekly / 6 monthly by default).
+set -euo pipefail
+set -a
+# shellcheck disable=SC1091
+. {{ backup_env_file }}
+set +a
+
+paths=({% for p in backup_paths %}"{{ p }}" {% endfor %}"{{ backup_canary_file }}")
+existing=()
+for p in "${paths[@]}"; do [[ -e "$p" ]] && existing+=("$p"); done
+
+restic backup --one-file-system --tag ib-ansible --host "$(hostname -s)" \
+{% for e in backup_exclude %}
+  --exclude '{{ e }}' \
+{% endfor %}
+  "${existing[@]}"
+
+restic forget --tag ib-ansible --host "$(hostname -s)" --prune \
+  --keep-daily {{ backup_keep_daily }} --keep-weekly {{ backup_keep_weekly }} --keep-monthly {{ backup_keep_monthly }}
+
+restic check --read-data-subset=1%

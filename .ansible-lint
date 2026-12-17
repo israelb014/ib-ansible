@@ -1,0 +1,13 @@
+---
+profile: production
+exclude_paths:
+  - .github/
+  - collections/
+  - .cache/
+  - inventories/*/group_vars/all/vault.yml
+  - molecule/site/group_vars/all/vault.yml
+mock_roles: []
+kinds:
+  - playbook: "playbooks/*.yml"
+  - playbook: "**/molecule/*/converge.yml"
+  - playbook: "**/molecule/*/prepare.yml"

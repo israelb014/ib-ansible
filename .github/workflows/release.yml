@@ -1,0 +1,50 @@
+---
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install ansible-core
+        run: pip install "$(grep '^ansible-core==' requirements-dev.txt)"
+      - name: Check tag matches galaxy.yml
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(python3 -c 'import yaml;print(yaml.safe_load(open("galaxy.yml"))["version"])')"
+          test "$want" = "$have" || { echo "tag $GITHUB_REF_NAME != galaxy.yml version $have"; exit 1; }
+      - name: Build collection tarball
+        run: ansible-galaxy collection build --force --output-path dist
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$GITHUB_REF_NAME" '
+            /^## / { if (found) exit; if (index($0, v)) { found=1; next } }
+            found { print }' CHANGELOG.md > notes.md
+          test -s notes.md || echo "See CHANGELOG.md" > notes.md
+          cat notes.md
+      - name: Create GitHub Release with the tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.tar.gz --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          fi

@@ -1,0 +1,17 @@
+---
+# Security-only subset: safe to run often (e.g. after a CIS review or a new admin).
+#   ansible-playbook israelb014.baseline.hardening -i inventories/production/hosts.yml
+- name: Hardening only
+  hosts: all
+  become: true
+  roles:
+    - role: israelb014.baseline.users
+      tags: [users]
+    - role: israelb014.baseline.ssh_hardening
+      tags: [ssh_hardening]
+    - role: israelb014.baseline.firewall
+      tags: [firewall]
+    - role: israelb014.baseline.fail2ban
+      tags: [fail2ban]
+    - role: israelb014.baseline.auto_updates
+      tags: [auto_updates]

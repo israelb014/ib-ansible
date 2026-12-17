@@ -1,0 +1,5 @@
+---
+backup_config_dir: /etc/restic
+backup_password_file: /etc/restic/password
+backup_env_file: /etc/restic/restic.env
+backup_canary_file: /etc/restic/restore-canary

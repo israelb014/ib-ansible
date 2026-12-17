@@ -1,0 +1,19 @@
+---
+# production defaults for every host.
+base_timezone: Asia/Jerusalem
+users_admins:
+  - name: israel
+    comment: Israel (admin)
+    ssh_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMr4CsS6Pv9b2W8h4i7Ty1dJ0Kq3j0v7x7mXcY3s1nqo israel@laptop
+users_removed: []
+ssh_hardening_allow_groups: [ibadmins]
+firewall_allowed_tcp_ports: []
+# Prometheus scrapes node_exporter from the monitoring host only.
+firewall_allowed_from:
+  - { port: 9100, proto: tcp, source: "198.51.100.5/32" }
+fail2ban_ignoreip: []
+auto_updates_reboot: false
+backup_paths: [/etc, /home, /root, /srv]
+# Secret values come from vault.yml (Ansible Vault encrypted).
+backup_restic_password: "{{ vault_backup_restic_password }}"

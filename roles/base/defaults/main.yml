@@ -1,0 +1,23 @@
+---
+# Hostname to set. Empty string leaves the current hostname alone.
+base_hostname: ""
+base_timezone: Asia/Jerusalem
+base_locale: en_US.UTF-8
+# Packages installed on every server (in addition to the OS-specific ones in vars/).
+base_packages:
+  - ca-certificates
+  - curl
+  - git
+  - htop
+  - less
+  - rsync
+  - tar
+  - unzip
+  - vim
+base_packages_extra: []
+# NTP pools for chrony.
+base_chrony_pools:
+  - pool.ntp.org
+# Set to false where the clock must not be adjusted (containers, some VMs): chronyd
+# then runs with -x and only reports offsets.
+base_chrony_control_clock: true

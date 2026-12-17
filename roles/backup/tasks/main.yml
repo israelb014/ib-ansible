@@ -1,0 +1,100 @@
+---
+- name: Require a restic password
+  ansible.builtin.assert:
+    that: backup_restic_password | length >= 16
+    fail_msg: backup_restic_password must be set (16+ characters), ideally from Ansible Vault.
+    quiet: true
+
+- name: Enable EPEL (Rocky/RHEL)
+  ansible.builtin.dnf:
+    name: epel-release
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Install restic
+  ansible.builtin.package:
+    name: restic
+    state: present
+
+- name: Create config directory
+  ansible.builtin.file:
+    path: "{{ backup_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write repository password
+  ansible.builtin.copy:
+    content: "{{ backup_restic_password }}"
+    dest: "{{ backup_password_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Write restic environment file
+  ansible.builtin.template:
+    src: restic.env.j2
+    dest: "{{ backup_env_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Write restore-test canary
+  ansible.builtin.copy:
+    content: "ib-ansible restore canary - do not edit\n"
+    dest: "{{ backup_canary_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create repository directory
+  ansible.builtin.file:
+    path: "{{ backup_restic_repository }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: backup_restic_repository.startswith('/')
+
+- name: Initialise the restic repository
+  ansible.builtin.command: restic init
+  args:
+    creates: "{{ backup_restic_repository }}/config"
+  environment:
+    RESTIC_REPOSITORY: "{{ backup_restic_repository }}"
+    RESTIC_PASSWORD_FILE: "{{ backup_password_file }}"
+  when: backup_restic_repository.startswith('/')
+
+- name: Install backup and restore-test scripts
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/usr/local/sbin/{{ item }}"
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - restic-backup
+    - restic-restore-test
+
+- name: Install systemd service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - restic-backup.service
+    - restic-backup.timer
+  notify: Reload systemd
+
+- name: Flush handlers so the timer unit is known
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the backup timer
+  ansible.builtin.systemd_service:
+    name: restic-backup.timer
+    enabled: true
+    state: started

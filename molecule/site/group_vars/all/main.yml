@@ -1,0 +1,11 @@
+---
+base_chrony_control_clock: false   # containers must not touch the host clock
+users_admins:
+  - name: israel
+    ssh_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMr4CsS6Pv9b2W8h4i7Ty1dJ0Kq3j0v7x7mXcY3s1nqo israel@laptop
+firewall_allowed_tcp_ports: [80, 443]
+firewall_allowed_from:
+  - { port: 9100, proto: tcp, source: 192.0.2.5/32 }
+backup_paths: [/etc, /home, /root]
+backup_restic_password: "{{ vault_backup_restic_password }}"

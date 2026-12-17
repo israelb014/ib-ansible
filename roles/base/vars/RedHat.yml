@@ -1,0 +1,12 @@
+---
+base_os_packages:
+  - chrony
+  - glibc-langpack-en
+  - gnupg2
+  - tzdata
+base_chrony_config: /etc/chrony.conf
+base_chrony_driftfile: /var/lib/chrony/drift
+base_chrony_service: chronyd
+base_chrony_options_file: /etc/sysconfig/chronyd
+base_chrony_options_var: OPTIONS
+base_chrony_default_options: "-F 2"

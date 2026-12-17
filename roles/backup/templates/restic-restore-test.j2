@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# Restores the canary file from the latest snapshot into a temp dir and compares it
+# with the live copy. Exit code 0 means backups are restorable.
+set -euo pipefail
+set -a
+# shellcheck disable=SC1091
+. {{ backup_env_file }}
+set +a
+
+target=$(mktemp -d)
+trap 'rm -rf "$target"' EXIT
+
+restic restore latest --target "$target" --include "{{ backup_canary_file }}"
+if cmp -s "{{ backup_canary_file }}" "$target{{ backup_canary_file }}"; then
+  echo "restore test OK: $(restic snapshots --latest 1 --compact | tail -n +3 | head -n 1)"
+else
+  echo "restore test FAILED: canary differs or is missing" >&2
+  exit 1
+fi

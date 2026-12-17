@@ -1,0 +1,16 @@
+---
+# Group that every admin joins. ssh_hardening allows only this group to log in.
+users_admin_group: ibadmins
+# Admin accounts:
+#   - name: alice
+#     comment: Alice Example
+#     ssh_keys:
+#       - ssh-ed25519 AAAA... alice@laptop
+users_admins: []
+# Accounts to remove (home directories are removed too).
+users_removed: []
+users_shell: /bin/bash
+# Admins log in with keys only (no password), so sudo must not ask for one.
+users_sudo_nopasswd: true
+# Lock root's password so root can't log in with a password anywhere (console included).
+users_lock_root_password: true
