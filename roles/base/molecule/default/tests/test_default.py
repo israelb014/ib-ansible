@@ -6,7 +6,8 @@ def _family(host):
 
 
 def test_packages(host):
-    for pkg in ["curl", "git", "htop", "rsync", "vim" if _family(host) == "debian" else "vim-enhanced", "chrony", "jq"]:
+    assert host.exists("curl")  # curl or curl-minimal on Rocky
+    for pkg in ["git", "htop", "rsync", "vim" if _family(host) == "debian" else "vim-enhanced", "chrony", "jq"]:
         if pkg == "vim-enhanced":
             assert host.package("vim-enhanced").is_installed or host.package("vim-minimal").is_installed
             continue
