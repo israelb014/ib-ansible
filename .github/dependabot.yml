@@ -12,6 +12,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # 2.22+ requires Python 3.13; minor ansible-core upgrades are done deliberately
+      - dependency-name: ansible-core
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       python-tools:
         patterns: ["*"]
