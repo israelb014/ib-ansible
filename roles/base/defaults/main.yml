@@ -6,7 +6,6 @@ base_locale: en_US.UTF-8
 # Packages installed on every server (in addition to the OS-specific ones in vars/).
 base_packages:
   - ca-certificates
-  - curl
   - git
   - htop
   - less

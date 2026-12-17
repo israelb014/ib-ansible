@@ -1,6 +1,7 @@
 ---
 base_os_packages:
   - chrony
+  - curl
   - gnupg
   - locales
   - tzdata

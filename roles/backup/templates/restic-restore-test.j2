@@ -12,7 +12,8 @@ target=$(mktemp -d)
 trap 'rm -rf "$target"' EXIT
 
 restic restore latest --target "$target" --include "{{ backup_canary_file }}"
-if cmp -s "{{ backup_canary_file }}" "$target{{ backup_canary_file }}"; then
+# sha256sum (coreutils) instead of cmp: diffutils is not on minimal Rocky images
+if [ "$(sha256sum < "{{ backup_canary_file }}")" = "$(sha256sum < "$target{{ backup_canary_file }}" 2>/dev/null)" ]; then
   echo "restore test OK: $(restic snapshots --latest 1 --compact | tail -n +3 | head -n 1)"
 else
   echo "restore test FAILED: canary differs or is missing" >&2

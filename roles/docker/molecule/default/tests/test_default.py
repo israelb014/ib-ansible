@@ -20,7 +20,7 @@ def test_log_rotation(host):
 
 def test_user_in_docker_group(host):
     assert "docker" in host.user("deploy").groups
-    assert host.run("sudo -u deploy docker version --format '{{.Server.Version}}'").rc == 0
+    assert host.run("runuser -u deploy -- docker version --format '{{.Server.Version}}'").rc == 0
 
 
 def test_repo_is_official(host):

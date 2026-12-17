@@ -1,4 +1,5 @@
 ---
+# curl: Rocky ships curl or curl-minimal already; installing "curl" conflicts with curl-minimal.
 base_os_packages:
   - chrony
   - glibc-langpack-en

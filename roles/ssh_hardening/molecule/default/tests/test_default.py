@@ -2,6 +2,8 @@
 
 import pytest
 
+MULTI = {"allowgroups", "allowusers", "denygroups", "denyusers"}
+
 
 @pytest.fixture(scope="module")
 def sshd(host):
@@ -9,7 +11,8 @@ def sshd(host):
     cfg = {}
     for line in out.splitlines():
         key, _, value = line.partition(" ")
-        cfg[key] = value
+        # sshd -T prints list keywords (allowgroups, ...) once per value
+        cfg[key] = f"{cfg[key]} {value}" if key in cfg and key in MULTI else value
     return cfg
 
 
